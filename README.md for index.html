@@ -1,0 +1,40 @@
+# SAF(H)ER — Personal Safety & Route Companion
+
+> **Safer Her, Safer Community.**
+
+SAF(H)ER is a lightweight personal safety web app built to keep you protected during everyday trips through automated check-ins, emergency escalation, and a weekly safety map—even when no one is available to stay on a live call or watch your location in real time.
+
+---
+
+## 📱 What `index.html` Does
+
+The main interface (`index.html`) structures the app into three seamless, mobile-friendly tabs:
+
+* **Active Trip (`#tripTab`):**
+  * **Trip Setup:** Captures your planned route, outfit description (with optional rear-camera photo capture), companion details, check-in interval, and escalation window—including fast **Demo Mode** intervals for testing.
+  * **Live Monitor & Escalation:** Displays real-time countdowns for check-ins, GPS sync, and your local emergency hotline, alongside an *"I'm Safe"* confirmation prompt and an automatic emergency escalation panel (one-tap call + copyable SOS dossier) if a check-in is missed.
+* **Weekly Map (`#mapTab`):** Renders an interactive map (`#weeklyMap`) and a 7-day visit frequency tracker (`#placesFrequencyList`) to highlight frequently visited places.
+* **Profile & Settings (`#profileTab`):** Saves your personal details, blood type, country-specific emergency number (defaulting to `122` for Egypt), trusted contact, map avatar, and alert ringtone locally in your browser.
+
+---
+
+## 💡 Why I Built It This Way
+
+* **Instant Mobile Access:** Built with standard web technologies (**HTML5, CSS3, JavaScript**) and **Leaflet**, allowing anyone to open and use it directly from a phone browser with zero heavy app installation.
+* **Upfront Emergency Context:** Recording your route, outfit, and companion details before heading out ensures critical information is ready immediately if an alert is triggered.
+* **Built-In Demo Tools:** Includes second-based demo timers, alert simulation, and sample weekly data so anyone can test the full safety flow in seconds.
+
+---
+
+## 🎯 Why This Approach Over Alternatives
+
+* **Proactive Check-Ins vs. Manual SOS Buttons:** Traditional safety apps require you to manually press a panic button during an emergency, which isn't always possible under stress. SAF(H)ER checks in on you automatically and escalates if you don't respond.
+* **Independent Protection vs. Constant Live Calls:** Friends or family aren't always available to watch a live location share in real time—scheduled check-ins and automated escalation bridge that gap.
+* **Open-Source Maps vs. Heavy Paid SDKs:** Using **Leaflet** keeps the app fast, lightweight, and free of complex API billing during prototyping.
+* **Local Storage vs. Heavy Backend Setup:** Storing user settings locally in the browser keeps the initial prototype fast, private, and simple to run, with room to scale into a full backend in future versions.
+
+---
+
+## 🚀 Future Plans
+
+This version is an initial prototype built quickly to validate the core safety flow. Next steps include refactoring the codebase for production, improving background mobile notifications and offline support, and expanding community testing.
