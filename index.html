@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian Ping — Personal Safety & Route Companion</title>
+  <!-- Leaflet Open-Source Map CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span id="navAvatar" class="avatar-chip">👧</span>
+        <div>
+          <h1>Guardian Ping</h1>
+          <p class="subtitle">Live Trip Check-In &amp; Weekly Safety Map</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Main sections">
+        <button type="button" class="tab-btn active" data-tab="tripTab">Active Trip</button>
+        <button type="button" class="tab-btn" data-tab="mapTab">Weekly Map</button>
+        <button type="button" class="tab-btn" data-tab="profileTab">Profile &amp; Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: TRIP SETUP & LIVE MONITOR -->
+    <section id="tripTab" class="tab-panel active">
+      <!-- Setup Card (shown when no trip is active) -->
+      <div id="tripSetupCard" class="card">
+        <div class="section-head">
+          <h2>Start a Safe Trip</h2>
+          <span id="gpsRequirementBadge" class="badge warning">GPS Permission Required</span>
+        </div>
+        <p class="hint">
+          Location sharing is mandatory. Your coordinates update automatically every 3 minutes during the trip.
+        </p>
+
+        <form id="tripForm" class="form-grid">
+          <div class="field full-width">
+            <label for="tripRoute">Planned Route / Destination</label>
+            <input
+              id="tripRoute"
+              type="text"
+              placeholder="e.g., Walking from Main Library to Al-Feryal Street"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="outfitNotes">What Are You Wearing? (Description)</label>
+            <input
+              id="outfitNotes"
+              type="text"
+              placeholder="e.g., Navy jacket, white sneakers, black backpack"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="outfitPhoto">Outfit Photo (Optional / Camera)</label>
+            <input id="outfitPhoto" type="file" accept="image/*" capture="environment" />
+          </div>
+
+          <div id="outfitPreviewBox" class="field full-width hidden">
+            <img id="outfitPreviewImg" alt="Uploaded outfit preview" class="outfit-thumb" />
+          </div>
+
+          <div class="field">
+            <label for="companionName">Who Are You With?</label>
+            <input
+              id="companionName"
+              type="text"
+              placeholder="Alone, or enter person's full name"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="companionContact">Companion Phone / Social Handle</label>
+            <input
+              id="companionContact"
+              type="text"
+              placeholder="Phone number or @username (for emergency trace)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="checkinInterval">Check-In Button Appears Every</label>
+            <select id="checkinInterval">
+              <option value="180">Every 3 minutes</option>
+              <option value="300" selected>Every 5 minutes</option>
+              <option value="600">Every 10 minutes</option>
+              <option value="900">Every 15 minutes</option>
+              <option value="15">Every 15 seconds (Demo Mode)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="escalationWindow">Auto-Emergency After Missed Check-In</label>
+            <select id="escalationWindow">
+              <option value="600" selected>10 minutes (Standard)</option>
+              <option value="20">20 seconds (Demo Mode)</option>
+            </select>
+          </div>
+
+          <div class="actions full-width">
+            <button type="submit" id="startTripBtn" class="btn primary large-btn">
+              Enable GPS &amp; Start Trip
+            </button>
+          </div>
+        </form>
+        <p id="tripErrorMsg" class="error-msg" role="alert"></p>
+      </div>
+
+      <!-- Live Active Trip Card -->
+      <div id="activeTripCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <span id="liveStatusPill" class="badge safe">Trip Active • GPS Tracking On</span>
+            <h2 id="activeRouteTitle" class="mt-6">—</h2>
+          </div>
+          <button type="button" id="endTripBtn" class="btn ghost">End Trip Safely</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">Next Check-In</span>
+            <strong id="checkinCountdown" class="stat-value">05:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">GPS Auto-Update (3m)</span>
+            <strong id="gpsSyncTimer" class="stat-value">03:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Emergency Hotline</span>
+            <strong id="activeHotlineDisplay" class="stat-value">122</strong>
+          </div>
+        </div>
+
+        <!-- Check-In Prompt Banner -->
+        <div id="checkinPromptBox" class="checkin-box hidden">
+          <h3>Are you safe right now?</h3>
+          <p id="escalationCountdownText">
+            Please confirm within <strong>10:00</strong> before emergency protocol triggers.
+          </p>
+          <button type="button" id="confirmSafeBtn" class="btn safe-btn">
+            I'm Safe — Confirm Check-In
+          </button>
+        </div>
+
+        <!-- Emergency Escalation Panel (Triggers after 10 mins of no response) -->
+        <div id="emergencyPanel" class="emergency-box hidden" role="alert">
+          <div class="emergency-top">
+            <h3>EMERGENCY ESCALATION TRIGGERED</h3>
+            <p>No check-in received within the 10-minute safety window.</p>
+          </div>
+
+          <div id="emergencyDossier" class="dossier-grid"></div>
+
+          <div class="emergency-actions">
+            <a id="callEmergencyLink" href="tel:122" class="btn danger-btn">
+              Call Local Emergency Now
+            </a>
+            <button type="button" id="copyAlertBtn" class="btn secondary">
+              Copy Full SOS Report
+            </button>
+          </div>
+        </div>
+
+        <div class="trip-meta-box">
+          <p><strong>Wearing:</strong> <span id="liveOutfitText">—</span></p>
+          <p><strong>Companion:</strong> <span id="liveCompanionText">—</span></p>
+          <p><strong>Last GPS Fix:</strong> <span id="liveCoordsText">Acquiring...</span></p>
+          <div class="mini-actions">
+            <button type="button" id="forceGpsBtn" class="btn secondary">Update GPS Now</button>
+            <button type="button" id="simulateMissBtn" class="btn ghost">Test Check-In Alert</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEKLY MAP & FREQUENT PLACES -->
+    <section id="mapTab" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>This Week's Safety Map</h2>
+            <p class="hint">Shows your live position and how many times you visited each place in the past 7 days.</p>
+          </div>
+          <button type="button" id="refreshMapBtn" class="btn secondary">Locate Me</button>
+        </div>
+
+        <div id="weeklyMap" class="map-canvas" aria-label="Weekly route and location map"></div>
+
+        <div class="places-section">
+          <h3>Places Visited This Week (7-Day Frequency)</h3>
+          <ul id="placesFrequencyList" class="places-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROFILE & SETTINGS -->
+    <section id="profileTab" class="tab-panel">
+      <div class="card">
+        <h2>Safety Profile &amp; Preferences</h2>
+        <p class="hint">Stored locally in your browser so your emergency details stay ready anytime.</p>
+
+        <form id="profileForm" class="form-grid">
+          <div class="field">
+            <label for="fullName">Your Name</label>
+            <input id="fullName" type="text" placeholder="e.g., Jasmine Nashat" required />
+          </div>
+
+          <div class="field">
+            <label for="homeAddress">Home Address</label>
+            <input id="homeAddress" type="text" placeholder="Neighborhood, Street, City" required />
+          </div>
+
+          <div class="field">
+            <label for="bloodType">Blood Type</label>
+            <select id="bloodType">
+              <option value="Unknown">Select blood type</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="countrySelect">Country (Auto Emergency Number)</label>
+            <select id="countrySelect">
+              <option value="EG" data-emergency="122">Egypt (122)</option>
+              <option value="US" data-emergency="911">United States (911)</option>
+              <option value="GB" data-emergency="999">United Kingdom (999)</option>
+              <option value="CA" data-emergency="911">Canada (911)</option>
+              <option value="SA" data-emergency="999">Saudi Arabia (999)</option>
+              <option value="AE" data-emergency="999">United Arab Emirates (999)</option>
+              <option value="DE" data-emergency="112">Germany (112)</option>
+              <option value="FR" data-emergency="112">France (112)</option>
+              <option value="OTHER" data-emergency="112">Other (112)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="emergencyNumber">Local Emergency Number</label>
+            <input id="emergencyNumber" type="text" value="122" required />
+          </div>
+
+          <div class="field">
+            <label for="trustedContact">Trusted Family/Friend Phone</label>
+            <input id="trustedContact" type="text" placeholder="+20 100 000 0000" />
+          </div>
+
+          <div class="field full-width">
+            <label>Choose Your Character Emoji (Shown on Map)</label>
+            <div id="avatarPicker" class="avatar-row">
+              <button type="button" class="avatar-option active" data-avatar="👧">👧</button>
+              <button type="button" class="avatar-option" data-avatar="👧🏻">👧🏻</button>
+              <button type="button" class="avatar-option" data-avatar="👧🏼">👧🏼</button>
+              <button type="button" class="avatar-option" data-avatar="👧🏽">👧🏽</button>
+              <button type="button" class="avatar-option" data-avatar="👧🏾">👧🏾</button>
+              <button type="button" class="avatar-option" data-avatar="👧🏿">👧🏿</button>
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <label for="ringtoneSelect">Check-In Alert Ringtone</label>
+            <div class="ringtone-row">
+              <select id="ringtoneSelect">
+                <option value="chime">Soft Chime</option>
+                <option value="pulse">Gentle Pulse</option>
+                <option value="bell">Classic Alert Bell</option>
+                <option value="urgent">High-Attention Siren</option>
+              </select>
+              <button type="button" id="previewSoundBtn" class="btn secondary">Preview Tone</button>
+            </div>
+          </div>
+
+          <div class="actions full-width">
+            <button type="submit" class="btn primary">Save Profile</button>
+            <button type="button" id="demoDataBtn" class="btn secondary">Load Sample Week Data</button>
+          </div>
+        </form>
+        <p id="profileStatusMsg" class="success-msg"></p>
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+  </html>
