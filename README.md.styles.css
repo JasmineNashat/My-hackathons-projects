@@ -1,0 +1,75 @@
+# SAF(H)ER — `styles.css` Documentation
+
+> **Safer Her, Safer Community.**
+
+This document breaks down each section of `styles.css` individually so the styling structure of **SAF(H)ER** is easy to read, maintain, and upgrade.
+
+---
+
+## 1. `:root` (CSS Variables & Theme Tokens)
+Defines reusable color and status variables across the app:
+* **Surface & Text:** `--bg` (`#f3f6fb`), `--surface` (`#ffffff`), `--text` (`#131c2e`), `--muted` (`#5a6982`), and `--border` (`#d9e2ef`).
+* **Brand Accents:** `--primary` (`#1d4ed8`), `--primary-dark` (`#1e3a8a`), and `--soft-blue` (`#eff6ff`).
+* **State Colors:** `--safe` / `--safe-bg` (green), `--warn` / `--warn-bg` (amber), and `--danger` / `--danger-bg` (red) for clear status feedback.
+
+---
+
+## 2. `*` & `body` (Global Reset & Base Typography)
+* Resets default browser margins and padding and applies `box-sizing: border-box` so widths and spacing stay predictable.
+* Sets a fast system UI font stack, background color (`var(--bg)`), text color (`var(--text)`), and readable line height (`1.5`).
+
+---
+
+## 3. `.app-header`, `.header-inner`, `.brand`, `.avatar-chip`, `.tabs`, `.tab-btn` (Top Bar & Navigation)
+* Makes the top navigation bar sticky (`position: sticky; top: 0; z-index: 1000`) with a clean white surface and bottom border.
+* Aligns the brand identity, selected avatar badge (`.avatar-chip`), and view-switching tabs (`.tab-btn`, with `.tab-btn.active` highlighted in primary blue).
+
+---
+
+## 4. `.container`, `.tab-panel`, `.card`, `.section-head`, `.badge` (Layout & Status Badges)
+* Centers main content in a responsive container (`max-width: 820px`) and toggles tab panels via `.tab-panel.active`.
+* Styles `.card` containers with rounded corners, borders, and subtle shadows, plus pill-shaped `.badge` styles for `safe`, `warning`, and `danger` states.
+
+---
+
+## 5. `.form-grid`, `.field`, `.full-width`, `label`, `input`, `select`, `.outfit-thumb`, `.avatar-row`, `.avatar-option`, `.ringtone-row` (Forms & Inputs)
+* Uses a 2-column grid (`.form-grid`) with `.full-width` support for wide fields like route, outfit preview, avatar picker, and ringtone selector.
+* Styles inputs, selects, outfit image thumbnails (`.outfit-thumb`), selectable avatar buttons (`.avatar-option`), and inline controls (`.ringtone-row`).
+
+---
+
+## 6. `.actions` & `.btn` Variants (Buttons & Actions)
+* Defines shared button styling (`.btn`) and variants for different actions: `.primary` (with hover state), `.large-btn`, `.secondary`, `.ghost`, `.safe-btn` (green confirmation), and `.danger-btn` (red emergency call).
+
+---
+
+## 7. `.stats-row`, `.stat-box`, `.stat-label`, `.stat-value` (Live Trip Metrics)
+* Arranges key trip counters and hotlines in a 3-column row.
+* Uses `font-variant-numeric: tabular-nums` on `.stat-value` so countdown digits stay aligned and don't shift horizontally as time ticks down.
+
+---
+
+## 8. `.checkin-box`, `.emergency-box`, `.emergency-top`, `.dossier-grid`, `.emergency-actions` (Check-In & Emergency Alerts)
+* `.checkin-box` highlights active check-in prompts with an amber background and border.
+* `.emergency-box` uses high-contrast danger styling (`--danger-bg` and `--danger` border) to make the escalation alert, SOS summary (`.dossier-grid`), and action buttons stand out immediately.
+
+---
+
+## 9. `.trip-meta-box` & `.mini-actions` (Trip Details & Quick Controls)
+* Groups ongoing trip metadata (wearing details, companion info, and last GPS fix) inside a soft neutral box with quick action buttons underneath.
+
+---
+
+## 10. `.map-canvas`, `.girl-map-pin`, `.places-section`, `.places-list` (Weekly Map & Visited Places)
+* Sets the map container height (`360px`), rounded corners, and `z-index: 1` so it stays cleanly beneath the sticky header.
+* Styles the custom map pin (`.girl-map-pin`) with a drop shadow and formats the 7-day location frequency items in `.places-list`.
+
+---
+
+## 11. `.error-msg`, `.success-msg`, `.hidden` (Feedback & Visibility Utilities)
+* Provides color-coded validation/status messages (`.error-msg` in red, `.success-msg` in green) and `.hidden` (`display: none !important`) to show or hide UI panels dynamically.
+
+---
+
+## 12. `@media (max-width: 600px)` (Mobile Responsiveness)
+* Switches `.form-grid` and `.stats-row` from multi-column grids to a single column on screens `600px` wide or smaller for comfortable mobile viewing.
